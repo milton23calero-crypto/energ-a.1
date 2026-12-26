@@ -1,0 +1,642 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#d90f0f">
+<title>Mi Energía</title>
+<style>
+:root{--red:#e51414;--dark:#8f0505;--lime:#c6f432;--bg:#f6f5f7;--ink:#17131a}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#1b1014;color:var(--ink)}
+#app{max-width:440px;margin:auto;min-height:100dvh;background:var(--bg);position:relative;overflow-x:hidden}
+#splash{min-height:100dvh;background:linear-gradient(160deg,#ff2a1a,var(--dark));display:grid;place-content:center;justify-items:center;gap:14px;color:#fff;letter-spacing:.35em}
+#splash p{font-size:.7rem}
+.logo{width:90px;height:130px;background:var(--lime);clip-path:polygon(55% 0,10% 58%,42% 58%,30% 100%,92% 38%,58% 38%,80% 0);animation:pop .8s ease-out}
+.hero{height:38dvh;background:radial-gradient(circle at 50% 60%,#ffb21a,#e51414 45%,#2b0505);position:relative;overflow:hidden;display:grid;place-items:center}
+.rays{position:absolute;width:200%;aspect-ratio:1;background:repeating-conic-gradient(#ffffff22 0 6deg,transparent 6deg 18deg);animation:spin 30s linear infinite}
+.orb{width:74px;height:74px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#ffd23f 25%,#ff7a00 65%,#b31200);box-shadow:0 0 30px 10px #ffb21a99;animation:pulse 1.4s ease-in-out infinite}
+.orb.big{width:110px;height:110px;position:relative}
+.sheet{background:var(--bg);border-radius:28px 28px 0 0;margin-top:-28px;position:relative;padding:26px 22px;display:grid;gap:12px;text-align:center}
+.muted{color:#776f7c;font-size:.85rem}
+input,select{width:100%;padding:13px 14px;border:1.5px solid #e2dfe5;border-radius:12px;font:inherit;background:#fff;color:var(--ink)}
+input:focus,select:focus{outline:2px solid var(--red)}
+.btn{border:0;border-radius:14px;padding:14px;font:600 1rem system-ui;color:#fff;background:linear-gradient(90deg,#e51414,#ff4a2a);cursor:pointer}
+.btn.alt{background:#fff;color:var(--ink);border:1.5px solid #e2dfe5}
+header{background:linear-gradient(135deg,#ff2a1a,var(--dark));color:#fff;padding:22px 20px 44px;display:flex;justify-content:space-between;align-items:center}
+.icon{border:0;background:#ffffff2b;border-radius:50%;width:42px;height:42px;cursor:pointer}
+#view{padding:0 16px 100px;margin-top:-28px;display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+.card{background:#fff;border-radius:18px;padding:16px;box-shadow:0 6px 18px #0000000f;display:grid;gap:10px;grid-template-columns:minmax(0,1fr);animation:up .35s both}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
+.stats b{display:block;font-size:1rem;overflow-wrap:anywhere}
+.stats small{color:#776f7c}
+.ringbox{display:flex;gap:18px;align-items:center}
+.ring{--p:0;width:110px;aspect-ratio:1;flex:none;border-radius:50%;background:conic-gradient(var(--red) calc(var(--p)*1%),#f3d6d6 0);display:grid;place-content:center;position:relative}
+.ring::before{content:"";position:absolute;inset:13px;background:#fff;border-radius:50%}
+.ring b{position:relative}
+.row{display:flex;gap:10px;align-items:center;border-top:1px solid #f0edf2;padding-top:10px}
+.row .grow{flex:1;min-width:0;overflow-wrap:anywhere}
+.row small{display:block;color:#776f7c}
+.row button{border:0;background:#f4f2f6;border-radius:10px;padding:8px 10px;cursor:pointer}
+.done .grow b{text-decoration:line-through;color:#999}
+.bar{height:9px;border-radius:9px;background:#f0e4e4;overflow:hidden;margin-top:5px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#ff7a00,#e51414)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+nav{position:fixed;bottom:10px;left:50%;translate:-50% 0;width:min(420px,calc(100% - 16px));background:#fffffff0;backdrop-filter:blur(10px);border-radius:28px;box-shadow:0 8px 24px #0003;display:flex;padding:6px}
+nav button{flex:1;border:0;background:none;border-radius:20px;padding:6px 0;cursor:pointer;font-size:1.1rem}
+nav span{display:block;font-size:.62rem}
+nav button.on{background:var(--lime)}
+.modal{position:fixed;inset:0;background:#0009;backdrop-filter:blur(8px);display:grid;place-items:center;z-index:5}
+.box{width:280px;background:#141418;color:#fff;border-radius:26px;padding:20px;text-align:center;display:grid;gap:12px}
+.cam{position:relative;height:240px;display:grid;place-items:center;overflow:hidden;border-radius:16px}
+video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
+.cam i{position:absolute;inset:14px;border:3px solid #3dff7a;border-radius:26px;mask:linear-gradient(#000 0 0) top left,linear-gradient(#000 0 0) top right,linear-gradient(#000 0 0) bottom left,linear-gradient(#000 0 0) bottom right;mask-size:42px 42px;mask-repeat:no-repeat;animation:pulse 1.2s infinite}
+#result{position:absolute}
+#result.ok{background:#141418;border:6px solid #3dff7a;box-shadow:0 0 30px #3dff7a88;animation:pop .4s}
+#result.ok::after{content:"✓";color:#3dff7a;font-size:2.4rem;line-height:62px}
+.link{background:none;border:0;color:#aaa;cursor:pointer}
+#toast{position:fixed;left:50%;translate:-50% 0;bottom:96px;background:#17131a;color:#fff;padding:12px 18px;border-radius:14px;z-index:9;width:max-content;max-width:90%}
+@keyframes spin{to{rotate:360deg}}
+@keyframes pulse{50%{scale:1.05;opacity:.85}}
+@keyframes pop{from{scale:.3;opacity:0}}
+@keyframes up{from{translate:0 14px;opacity:0}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+
+/* Inicio */
+#login{min-height:100dvh;display:flex;flex-direction:column;background:radial-gradient(circle at 50% 22%,#5c0b0b,#170608 55%,#0b0506);color:#fff}
+.stage{flex:1;display:grid;place-content:center;justify-items:center;gap:10px;text-align:center;padding:32px 20px}
+.stage h1{letter-spacing:.3em;font-size:1.7rem}
+.stage p{color:#d9c6c6;max-width:270px;font-size:.9rem}
+.stage ul{display:flex;gap:6px;list-style:none;font-size:.72rem;margin-top:6px}
+.stage li{border:1px solid #ffffff2e;border-radius:20px;padding:5px 11px}
+.aura{width:170px;aspect-ratio:1;display:grid;place-items:center;position:relative}
+.aura i{position:absolute;inset:0;border-radius:50%;border:2px solid transparent;border-top-color:#ffb21a;border-bottom-color:#e51414;animation:spin 5s linear infinite}
+.aura i:nth-child(2){inset:16px;animation-duration:3.5s;animation-direction:reverse}
+.aura i:nth-child(3){inset:32px;box-shadow:0 0 45px #ff5a0080;animation-duration:8s}
+.aura .logo{width:52px;height:76px}
+.panel{background:#ffffff12;border-top:1px solid #ffffff24;border-radius:30px 30px 0 0;padding:24px 22px 30px;backdrop-filter:blur(14px)}
+.stack{display:grid;gap:12px;text-align:center}
+.stack small{color:#b9a5a5}
+.btn.ghost{background:transparent;border:1.5px solid #ffffff55}
+.btn.face{background:var(--lime);color:#17131a}
+.back{justify-self:start;background:none;border:0;color:#d9c6c6;cursor:pointer}
+.pass{position:relative}
+.pass input{padding-right:48px}
+.eye{position:absolute;right:8px;top:50%;translate:0 -50%;border:0;background:none;cursor:pointer}
+.scanicon{font-size:3rem}
+.box p{color:#c9c4cf;font-size:.88rem}
+nav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+
+/* Energía: cargas, transiciones y escáner */
+#app::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:1;opacity:.35;background-image:radial-gradient(#ffb21a 1.5px,transparent 2px),radial-gradient(#ff5a00 1px,transparent 1.5px);background-size:90px 130px,60px 90px;animation:rise 9s linear infinite;mask:linear-gradient(transparent 40%,#000)}
+#charge{position:fixed;inset:0;z-index:8;display:grid;place-content:center;justify-items:center;gap:14px;color:#fff;background:radial-gradient(circle,#ff7a00,#a80b0b 40%,#120405 75%);animation:burst .4s ease-out}
+.ki{width:150px;height:190px;display:grid;place-items:center;position:relative}
+.ki::before,.ki::after{content:"";position:absolute;inset:0;border-radius:50% 50% 45% 45%;background:radial-gradient(#fff8 10%,#ffd23f99 40%,transparent 70%);filter:blur(6px);animation:flame .35s ease-in-out infinite alternate}
+.ki::after{inset:18px 30px;animation-delay:.17s}
+.ki .logo{position:relative;z-index:1;width:56px;height:82px}
+#pct{font-size:2rem;font-style:italic;text-shadow:0 0 14px #ffd23f}
+.meter{width:220px;height:10px;margin:auto;border-radius:10px;background:#ffffff26;overflow:hidden}
+.meter i{display:block;height:100%;width:0;background:linear-gradient(90deg,#c6f432,#ffd23f,#ff7a00);transition:width .15s}
+.laser{position:absolute;left:18px;right:18px;height:2px;background:#3dff7a;box-shadow:0 0 14px 4px #3dff7a99;animation:sweep 1.8s ease-in-out infinite alternate}
+#view>.card:nth-child(2){animation-delay:.08s}
+#view>.card:nth-child(3){animation-delay:.16s}
+#main:not([hidden]),#login:not([hidden]){animation:burst .45s ease-out}
+.stack:not([hidden]){animation:up .35s both}
+.btn{transition:transform .12s,box-shadow .2s}
+.btn:active{transform:scale(.96);box-shadow:0 0 22px #ffb21a}
+.stage{position:relative;background:repeating-conic-gradient(from 0deg at 50% 38%,#ff7a0012 0 5deg,transparent 5deg 15deg)}
+@keyframes rise{to{background-position:0 -1170px,0 -810px}}
+@keyframes flame{to{transform:scale(1.12,1.2) translateY(-8px);opacity:.7}}
+@keyframes burst{from{opacity:0;scale:1.08;filter:brightness(2.5)}}
+@keyframes sweep{from{top:22px}to{top:216px}}
+
+/* Inicio llamativo */
+.stage{overflow:hidden;isolation:isolate}
+.stage>:not(canvas){position:relative}
+#sky{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+.aura{width:210px}
+.aura::before{content:"";position:absolute;inset:-25px;border-radius:50%;background:conic-gradient(#ff5a00,#ffd23f,#e51414,#ff5a00,#ffd23f,#e51414,#ff5a00);filter:blur(28px);opacity:.75;animation:spin 3s linear infinite}
+.aura .logo{width:74px;height:108px;filter:brightness(1.15);animation:pulse .9s ease-in-out infinite}
+.stage h1{font-size:2.35rem;font-weight:900;font-style:italic;letter-spacing:.04em;line-height:1;background:linear-gradient(100deg,#ffd23f 20%,#fff 40%,#ffd23f 55%,#ff5a00);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 4px 0 #8f0505) drop-shadow(0 0 16px #ff5a00);animation:shine 2.8s linear infinite}
+#goLogin{box-shadow:0 0 20px #ff3a1a99}
+#welcome .btn{font-size:1.05rem;text-transform:uppercase;font-style:italic;letter-spacing:.05em;animation:slide .6s cubic-bezier(.2,1.4,.4,1) both}
+#welcome .btn:nth-child(2){animation-delay:.12s}
+#welcome .btn:nth-child(3){animation-delay:.24s}
+@keyframes shine{to{background-position:-250% 0}}
+@keyframes slide{from{opacity:0;translate:-60px 0}}
+@media(max-height:700px){.aura{width:140px}.stage{padding:16px}.stage h1{font-size:1.8rem}}
+
+.avatar{width:58px;height:58px;flex:none;border-radius:50%;border:3px solid #ffd23f;background:#ffffff2b center/cover;color:#fff;font:800 1.4rem system-ui;box-shadow:0 0 16px #ffb21a;cursor:pointer}
+header{gap:12px}
+.who{flex:1;min-width:0}
+.avatar.big{width:110px;height:110px;margin:auto;background-color:#a80b0b;font-size:2.4rem}
+</style>
+</head>
+<body>
+<div id="app">
+  <section id="splash"><div class="logo"></div><h1>MI ENERGÍA</h1><p>ENTRENA TUS METAS</p></section>
+
+  <section id="login" hidden>
+    <div class="stage">
+      <canvas id="sky" aria-hidden="true"></canvas>
+      <div class="aura"><i></i><i></i><i></i><div class="logo"></div></div>
+      <h1>MI ENERGÍA</h1>
+      <p>Tus finanzas, tu agenda y tus metas en un solo lugar</p>
+      <ul><li>Ahorro</li><li>Agenda</li><li>Metas</li><li>Archivos</li></ul>
+    </div>
+    <div class="panel">
+      <div id="welcome" class="stack">
+        <button class="btn" id="goLogin">Ingresar</button>
+        <button class="btn ghost" id="goRegister">Crear cuenta</button>
+        <button class="btn face" id="faceBtn">⛶ Abrir con escaneo de cara</button>
+        <small>🔒 Tus datos se quedan en tu dispositivo</small>
+      </div>
+      <form id="loginForm" class="stack" hidden>
+        <button type="button" class="back">← Volver</button>
+        <h2>Ingresar</h2>
+        <input name="user" placeholder="Usuario" autocomplete="username" autocapitalize="none" required>
+        <div class="pass"><input name="pass" type="password" placeholder="Contraseña" autocomplete="current-password" required><button type="button" class="eye" aria-label="Mostrar contraseña">👁</button></div>
+        <button class="btn">Entrar</button>
+      </form>
+      <form id="regForm" class="stack" hidden>
+        <button type="button" class="back">← Volver</button>
+        <h2>Crear cuenta</h2>
+        <input name="user" placeholder="Usuario" autocomplete="username" autocapitalize="none" maxlength="20" required>
+        <div class="pass"><input name="pass" type="password" placeholder="Contraseña (mínimo 8)" autocomplete="new-password" minlength="8" required><button type="button" class="eye" aria-label="Mostrar contraseña">👁</button></div>
+        <div class="pass"><input name="pass2" type="password" placeholder="Repite la contraseña" autocomplete="new-password" required><button type="button" class="eye" aria-label="Mostrar contraseña">👁</button></div>
+        <button class="btn">Crear mi cuenta</button>
+      </form>
+    </div>
+  </section>
+
+  <section id="main" hidden>
+    <header><button class="avatar" id="avatar" title="Mi perfil"></button><div class="who"><small id="today"></small><h2 id="hello"></h2></div><button class="icon" id="lockBtn" title="Cerrar sesión">🔒</button></header>
+    <div id="view"></div>
+    <nav id="nav">
+      <button data-v="inicio"><svg viewBox="0 0 24 24"><path d="M3 11 12 3l9 8v10h-6v-6H9v6H3z"/></svg><span>Inicio</span></button>
+      <button data-v="dinero"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M15 12.5h6"/></svg><span>Dinero</span></button>
+      <button data-v="agenda"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4m8-4v4M3 10h18"/></svg><span>Agenda</span></button>
+      <button data-v="metas"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/></svg><span>Metas</span></button>
+      <button data-v="archivos"><svg viewBox="0 0 24 24"><path d="M3 6h6l2 3h10v11H3z"/></svg><span>Archivos</span></button>
+      <button data-v="ajustes"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="2.5"/><circle cx="15" cy="17" r="2.5"/></svg><span>Ajustes</span></button>
+    </nav>
+  </section>
+
+  <div id="bio" class="modal" hidden>
+    <div class="box">
+      <div class="scanicon">🙂</div>
+      <h3>Activa tu biometría</h3>
+      <p>Registra tu rostro para entrar sin escribir la contraseña. Mira de frente y parpadea.</p>
+      <button class="btn" id="bioYes">Registrar mi rostro</button>
+      <button type="button" class="link" id="bioNo">Ahora no</button>
+    </div>
+  </div>
+  <div id="scan" class="modal" hidden>
+    <div class="box">
+      <div class="cam"><video id="video" autoplay muted playsinline></video><i></i><span class="laser"></span><div id="result" class="orb" hidden></div></div>
+      <div class="meter"><i id="scanFill"></i></div>
+      <p id="scanMsg">Escaneando…</p>
+      <button type="button" id="scanCancel" class="link">Cancelar</button>
+    </div>
+  </div>
+  <div id="charge" hidden><div class="ki"><div class="logo"></div></div><b id="pct">0%</b><div class="meter"><i id="fill"></i></div><p id="chargeMsg"></p></div>
+  <div id="toast" hidden></div>
+</div>
+<!-- Librería de reconocimiento facial (se ejecuta en tu navegador) -->
+<script defer src="https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.15/dist/face-api.js"></script>
+<script>
+// Reconocimiento facial. La imagen no sale de tu dispositivo.
+const Face = (() => {
+  const MODELS = 'https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.15/model/';
+  let ready, stream, run = 0;
+  const load = () => ready ||= Promise.all([
+    faceapi.nets.tinyFaceDetector.loadFromUri(MODELS),
+    faceapi.nets.faceLandmark68Net.loadFromUri(MODELS),
+    faceapi.nets.faceRecognitionNet.loadFromUri(MODELS)
+  ]).catch(e => { ready = null; throw e; });
+  const $ = id => document.getElementById(id);
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+  const ear = p => (dist(p[1], p[5]) + dist(p[2], p[4])) / (2 * dist(p[0], p[3])); // apertura del ojo
+
+  // Si la librería no cargó desde un servidor, prueba con otro.
+  async function library() {
+    if (window.faceapi) return;
+    await new Promise((ok, no) => {
+      const s = document.createElement('script');
+      s.src = 'https://unpkg.com/@vladmandic/face-api@1.7.15/dist/face-api.js';
+      s.onload = ok; s.onerror = () => { s.remove(); no(new Error('No se cargó la librería. Revisa tu internet.')); };
+      document.head.append(s);
+    });
+  }
+
+  function stop() {
+    run++;
+    stream?.getTracks().forEach(t => t.stop());
+    stream = null;
+    $('scan').hidden = true;
+  }
+
+  // saved = null registra (devuelve muestras); si es [{user, d}], identifica y devuelve el usuario.
+  async function scan(saved) {
+    stop();
+    const me = run, msg = t => $('scanMsg').textContent = t;
+    $('scan').hidden = false; $('result').hidden = true; $('scanFill').style.width = '5%'; $('scanCancel').textContent = 'Cancelar'; msg('Preparando cámara…');
+    try {
+      await library();
+      if (!navigator.mediaDevices) throw new Error('La cámara necesita una dirección https://');
+      const s = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' } });
+      if (me !== run) { s.getTracks().forEach(t => t.stop()); return null; }
+      stream = s; $('video').srcObject = s; await $('video').play();
+      msg('Cargando reconocimiento… la primera vez tarda');
+      await load();
+      if (me !== run) return null;
+      msg('Mira de frente a la cámara');
+      const samples = [], end = Date.now() + 25000;
+      let open = 0, closed = false, blinked = false, who = null;
+      while (me === run && Date.now() < end) {
+        const r = await faceapi.detectSingleFace($('video'), new faceapi.TinyFaceDetectorOptions())
+          .withFaceLandmarks().withFaceDescriptor();
+        if (me !== run) return null;
+        if (!r) { msg('Pon tu rostro dentro del marco'); await wait(150); continue; }
+        const e = (ear(r.landmarks.getLeftEye()) + ear(r.landmarks.getRightEye())) / 2;
+        open = Math.max(open, e);
+        if (e < open * 0.75) closed = true; else if (closed && e > open * 0.88) blinked = true;
+        const match = !saved || saved.map(x => ({ user: x.user, n: faceapi.euclideanDistance(x.d, r.descriptor) }))
+          .filter(x => x.n < 0.48).sort((a, b) => a.n - b.n)[0];
+        if (saved && match && who && match.user !== who) { blinked = closed = false; samples.length = 0; }
+        if (saved && match) who = match.user;
+        if (!match) { blinked = closed = false; samples.length = 0; msg('Rostro no reconocido'); await wait(200); continue; }
+        if ((!saved || e > open * 0.88) && samples.length < 3) samples.push(Array.from(r.descriptor));
+        $('scanFill').style.width = (saved ? (blinked ? 90 : 50) : samples.length * 33) + '%';
+        if (saved ? blinked && samples.length >= 1 : samples.length >= 3) {
+          $('scanFill').style.width = '100%';
+          $('result').hidden = false; $('result').className = 'orb ok';
+          msg(saved ? 'Desbloqueado' : 'Rostro registrado');
+          await wait(900);
+          if (me !== run) return null;
+          stop(); return saved ? who : samples;
+        }
+        msg(saved ? 'Parpadea para continuar' : `Registrando rostro ${samples.length}/3`);
+        await wait(saved ? 80 : 350);
+      }
+      if (me === run) throw new Error('Se agotó el tiempo. Intenta con más luz.');
+    } catch (e) {
+      if (me === run) {
+        stream?.getTracks().forEach(t => t.stop()); stream = null;
+        const why = { NotAllowedError: 'La cámara está bloqueada. Permítela en el navegador (candado junto a la dirección).', NotFoundError: 'No se encontró una cámara.', NotReadableError: 'Otra aplicación está usando la cámara.' };
+        msg(why[e.name] || e.message || 'No se pudo cargar el reconocimiento. Revisa tu internet.');
+        $('scanCancel').textContent = 'Cerrar';
+      }
+    }
+    return null;
+  }
+  return { scan, stop };
+})();
+
+const $ = id => document.getElementById(id);
+const KEY = 'miEnergia', STORE = 'miEnergia.v2';
+const blank = () => ({ name: '', salt: '', pass: '', face: null, moves: [], savings: [], tasks: [], goals: [] });
+let store = { users: {} }, user = '', data = blank(), view = 'inicio', fails = 0, blockedUntil = 0, urls = [];
+try { store = JSON.parse(localStorage.getItem(STORE)) || store; } catch {}
+// Cuenta inicial. Solo se guarda la huella (hash) de la contraseña.
+if (!store.users.milton) {
+  let old = {};
+  try { old = JSON.parse(localStorage.getItem(KEY)) || {}; } catch {} // conserva registros de la versión anterior
+  const { pin, salt, name, ...records } = old;
+  store.users.milton = { ...blank(), ...records, name: 'Milton', salt: 'me-milton-7f3a', pass: '15ca7f07d7be4f5d97a823c57e3dcba383a4d17a7fe7b55de1ae9812d4ad52fd' };
+}
+
+const save = () => { try { localStorage.setItem(STORE, JSON.stringify(store)); } catch { toast('No se pudo guardar en este navegador'); } };
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const money = n => 'C$ ' + Number(n).toLocaleString('es-NI', { maximumFractionDigits: 2 });
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+const day = () => { const d = new Date(); return new Date(d - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10); };
+let toastT;
+function toast(t) { $('toast').textContent = t; $('toast').hidden = false; clearTimeout(toastT); toastT = setTimeout(() => $('toast').hidden = true, 3500); }
+// SHA-256 propio: funciona también al abrir el archivo directo en el celular.
+function sha256(text) {
+  const rot = (x, n) => (x >>> n) | (x << (32 - n));
+  const K = [], H = [];
+  for (let n = 2; K.length < 64; n++) {
+    let prime = true;
+    for (let i = 2; i * i <= n; i++) if (n % i === 0) { prime = false; break; }
+    if (!prime) continue;
+    if (H.length < 8) H.push((Math.sqrt(n) % 1) * 2 ** 32 | 0);
+    K.push((Math.cbrt(n) % 1) * 2 ** 32 | 0);
+  }
+  const bytes = Array.from(new TextEncoder().encode(text)), bits = bytes.length * 8;
+  bytes.push(128);
+  while (bytes.length % 64 !== 56) bytes.push(0);
+  for (let i = 7; i >= 0; i--) bytes.push(Math.floor(bits / 2 ** (8 * i)) % 256);
+  for (let o = 0; o < bytes.length; o += 64) {
+    const W = [];
+    let [a, b, c, d, e, f, g, h] = H;
+    for (let i = 0; i < 64; i++) {
+      if (i < 16) W[i] = bytes.slice(o + i * 4, o + i * 4 + 4).reduce((x, y) => (x << 8) | y, 0);
+      else W[i] = (W[i - 16] + (rot(W[i - 15], 7) ^ rot(W[i - 15], 18) ^ (W[i - 15] >>> 3)) + W[i - 7] + (rot(W[i - 2], 17) ^ rot(W[i - 2], 19) ^ (W[i - 2] >>> 10))) | 0;
+      const t1 = (h + (rot(e, 6) ^ rot(e, 11) ^ rot(e, 25)) + ((e & f) ^ (~e & g)) + K[i] + W[i]) | 0;
+      const t2 = ((rot(a, 2) ^ rot(a, 13) ^ rot(a, 22)) + ((a & b) ^ (a & c) ^ (b & c))) | 0;
+      [a, b, c, d, e, f, g, h] = [(t1 + t2) | 0, a, b, c, (d + t1) | 0, e, f, g];
+    }
+    [a, b, c, d, e, f, g, h].forEach((v, i) => H[i] = (H[i] + v) | 0);
+  }
+  return H.map(v => (v >>> 0).toString(16).padStart(8, '0')).join('');
+}
+function hash(pass, salt) {
+  let d = sha256(salt + pass);
+  for (let i = 1; i < 5000; i++) d = sha256(d + salt);
+  return d;
+}
+
+/* ---------- Archivos (IndexedDB) ---------- */
+const dbp = new Promise((ok, no) => {
+  const r = indexedDB.open(KEY, 1);
+  r.onupgradeneeded = () => r.result.createObjectStore('files', { keyPath: 'id' });
+  r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error);
+});
+dbp.catch(() => {});
+async function files(mode, fn) {
+  const db = await dbp;
+  return new Promise((ok, no) => {
+    const tx = db.transaction('files', mode), req = fn(tx.objectStore('files'));
+    tx.oncomplete = () => ok(req?.result); tx.onerror = tx.onabort = () => no(tx.error);
+  });
+}
+
+const myFiles = async () => (await files('readonly', s => s.getAll())).filter(f => (f.owner || 'milton') === user);
+
+/* ---------- Acceso ---------- */
+function panel(id) {
+  ['welcome', 'loginForm', 'regForm'].forEach(x => $(x).hidden = x !== id);
+  $('loginForm').reset(); $('regForm').reset();
+  document.querySelectorAll('.pass input').forEach(i => i.type = 'password');
+}
+function showLogin() {
+  charging++; $('charge').hidden = true;
+  Face.stop(); urls.forEach(URL.revokeObjectURL); urls = [];
+  user = ''; data = blank(); renderId++;
+  $('bio').hidden = true; $('main').hidden = true; $('login').hidden = false; $('view').innerHTML = '';
+  panel('welcome');
+}
+let charging = 0;
+function charge(text, then) {
+  const me = ++charging; let p = 0;
+  $('charge').hidden = false; $('chargeMsg').textContent = text;
+  (function step() {
+    if (me !== charging) return;
+    p = Math.min(100, p + 4);
+    $('pct').textContent = p + '%'; $('fill').style.width = p + '%';
+    if (p < 100) return setTimeout(step, 45);
+    setTimeout(() => { if (me === charging) { $('charge').hidden = true; then(); } }, 200);
+  })();
+}
+function enter(u) {
+  charge('Cargando tu energía…', () => open_(u));
+}
+function paintAvatar(el) {
+  const ok = String(data.photo || '').startsWith('data:image/');
+  el.style.backgroundImage = ok ? `url("${data.photo}")` : '';
+  el.textContent = ok ? '' : data.name.charAt(0).toUpperCase();
+}
+// recorta al centro y reduce la foto para que quepa en el navegador
+async function setPhoto(file) {
+  const img = new Image(), url = URL.createObjectURL(file);
+  try {
+    img.src = url; await img.decode();
+    const c = document.createElement('canvas'), m = Math.min(img.width, img.height);
+    c.width = c.height = 256;
+    c.getContext('2d').drawImage(img, (img.width - m) / 2, (img.height - m) / 2, m, m, 0, 0, 256, 256);
+    data.photo = c.toDataURL('image/jpeg', .85);
+  } finally { URL.revokeObjectURL(url); }
+  save(); paintAvatar($('avatar')); toast('Foto actualizada'); go(view);
+}
+function changePassword(f) {
+  const { old, pass, pass2 } = f.elements;
+  if (hash(old.value, data.salt) !== data.pass) return toast('La contraseña actual no es correcta');
+  if (pass.value.length < 8) return toast('La nueva necesita 8 caracteres o más');
+  if (pass.value !== pass2.value) return toast('Las contraseñas no coinciden');
+  data.salt = uid(); data.pass = hash(pass.value, data.salt); save(); f.reset(); toast('Contraseña cambiada');
+}
+$('avatar').onclick = () => go('ajustes');
+function open_(u) {
+  user = u; data = store.users[u]; fails = 0; save();
+  $('login').hidden = true; $('main').hidden = false;
+  $('hello').textContent = 'Hola, ' + data.name;
+  $('today').textContent = new Date().toLocaleDateString('es-NI', { weekday: 'long', day: 'numeric', month: 'long' });
+  $('bio').hidden = !!data.face;
+  paintAvatar($('avatar'));
+  go('inicio');
+}
+async function register() {
+  const u = user, samples = await Face.scan(null);
+  if (!samples || user !== u) return;
+  data.face = samples; save(); toast('Biometría activada'); go(view);
+}
+$('goLogin').onclick = () => panel('loginForm');
+$('goRegister').onclick = () => panel('regForm');
+document.querySelectorAll('.back').forEach(b => b.onclick = () => panel('welcome'));
+document.querySelectorAll('.eye').forEach(b => b.onclick = () => {
+  const i = b.previousElementSibling; i.type = i.type === 'password' ? 'text' : 'password';
+});
+$('loginForm').onsubmit = e => {
+  e.preventDefault();
+  const u = e.target.elements.user.value.trim().toLowerCase(), pass = e.target.elements.pass.value;
+  if (Date.now() < blockedUntil) return toast('Demasiados intentos. Espera 30 segundos.');
+  const account = Object.hasOwn(store.users, u) && store.users[u];
+  if (account && hash(pass, account.salt) === account.pass) return enter(u);
+  if (++fails >= 5) { blockedUntil = Date.now() + 30000; fails = 0; }
+  toast('Usuario o contraseña incorrectos');
+};
+$('regForm').onsubmit = e => {
+  e.preventDefault();
+  const f = e.target.elements, name = f.user.value.trim(), u = name.toLowerCase();
+  if (!/^[a-z0-9ñ]{3,20}$/.test(u)) return toast('Usuario: 3 a 20 letras o números, sin espacios');
+  if (Object.hasOwn(store.users, u)) return toast('Ese usuario ya existe');
+  if (f.pass.value.length < 8) return toast('La contraseña necesita 8 caracteres o más');
+  if (f.pass.value !== f.pass2.value) return toast('Las contraseñas no coinciden');
+  const salt = uid();
+  store.users[u] = { ...blank(), name, salt, pass: hash(f.pass.value, salt) };
+  enter(u);
+};
+$('faceBtn').onclick = async () => {
+  const faces = Object.entries(store.users).flatMap(([u, a]) => (a.face || []).map(d => ({ user: u, d })));
+  if (!faces.length) return toast('Primero ingresa con tu contraseña y registra tu rostro');
+  const u = await Face.scan(faces);
+  if (u) enter(u);
+};
+$('bioYes').onclick = () => { $('bio').hidden = true; register(); };
+$('bioNo').onclick = () => $('bio').hidden = true;
+$('scanCancel').onclick = () => Face.stop();
+$('lockBtn').onclick = showLogin;
+
+/* ---------- Vistas ---------- */
+const del = (list, id) => `<button data-act="del" data-list="${list}" data-id="${id}" title="Borrar">🗑</button>`;
+const card = (title, body) => `<div class="card"><h3>${title}</h3>${body}</div>`;
+const empty = t => `<p class="muted">${t}</p>`;
+const bar = p => `<div class="bar"><i style="width:${Math.min(100, p)}%"></i></div>`;
+
+function totals() {
+  const month = data.moves.filter(m => m.date.startsWith(day().slice(0, 7)));
+  const sum = (a, t) => a.filter(m => m.type === t).reduce((s, m) => s + m.amount, 0);
+  return { in: sum(month, 'ingreso'), out: sum(month, 'gasto'), saved: data.savings.reduce((s, g) => s + g.saved, 0) };
+}
+const taskRow = t => `<div class="row ${t.done ? 'done' : ''}"><button data-act="toggle" data-id="${t.id}" title="Completar">${t.done ? '✅' : '⬜'}</button>
+  <div class="grow"><b>${esc(t.title)}</b><small>${esc(t.area)} · ${esc(t.date)} ${esc(t.time)}</small></div>${del('tasks', t.id)}</div>`;
+const sortedTasks = () => [...data.tasks].sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
+
+const views = {
+  inicio() {
+    const t = totals(), done = data.tasks.filter(x => x.done).length;
+    const p = data.tasks.length ? Math.round(done / data.tasks.length * 100) : 0;
+    const next = sortedTasks().filter(x => !x.done).slice(0, 4);
+    return (data.face ? '' : card('Biometría', '<p class="muted">Aún no has registrado tu rostro.</p><button class="btn" data-act="face">Registrar mi rostro</button>'))
+      + card('Nivel de energía', `<div class="ringbox"><div class="ring" style="--p:${p}"><b>${p}%</b></div><p>${done} de ${data.tasks.length} actividades completadas</p></div>`)
+      + card('Este mes', `<div class="stats"><div><b>${money(t.in)}</b><small>Ingresos</small></div><div><b>${money(t.out)}</b><small>Gastos</small></div><div><b>${money(t.saved)}</b><small>Ahorrado</small></div></div>`)
+      + card('Próximas actividades', next.map(taskRow).join('') || empty('No hay actividades pendientes.'));
+  },
+  dinero() {
+    return card('Nuevo movimiento', `<form data-form="moves"><div class="card" style="box-shadow:none;padding:0"><div class="two"><select name="type"><option value="gasto">Gasto</option><option value="ingreso">Ingreso</option></select><input name="amount" type="number" min="0.01" step="0.01" placeholder="Monto C$" required></div><input name="title" placeholder="Descripción" required><input name="date" type="date" value="${day()}" required><button class="btn">Guardar</button></div></form>`)
+      + card('Metas de ahorro', `<form data-form="savings" class="two"><input name="title" placeholder="Meta (ej. laptop)" required><input name="target" type="number" min="1" placeholder="Objetivo C$" required><button class="btn" style="grid-column:1/-1">Crear meta</button></form>`
+        + data.savings.map(g => `<div class="row"><div class="grow"><b>${esc(g.title)}</b><small>${money(g.saved)} de ${money(g.target)}</small>${bar(g.saved / g.target * 100)}</div><button data-act="add" data-id="${g.id}">➕</button>${del('savings', g.id)}</div>`).join(''))
+      + card('Historial', [...data.moves].sort((a, b) => b.date.localeCompare(a.date)).map(m => `<div class="row"><div class="grow"><b>${esc(m.title)}</b><small>${esc(m.date)}</small></div><b style="color:${m.type === 'gasto' ? '#c00' : '#178a3a'}">${m.type === 'gasto' ? '−' : '+'}${money(m.amount)}</b>${del('moves', m.id)}</div>`).join('') || empty('Aún no hay movimientos.'));
+  },
+  agenda() {
+    return card('Nueva actividad', `<form data-form="tasks" class="two"><input name="title" placeholder="Actividad" required style="grid-column:1/-1"><input name="date" type="date" value="${day()}" required><input name="time" type="time" value="08:00" required><select name="area" style="grid-column:1/-1"><option>Trabajo</option><option>Universidad</option><option>Personal</option></select><button class="btn" style="grid-column:1/-1">Agregar</button></form>`)
+      + card('Cronograma', sortedTasks().map(taskRow).join('') || empty('Tu cronograma está vacío.'));
+  },
+  metas() {
+    return card('Nueva meta del trabajo', `<form data-form="goals" class="two"><input name="title" placeholder="Meta" required style="grid-column:1/-1"><input name="date" type="date" required style="grid-column:1/-1"><button class="btn" style="grid-column:1/-1">Agregar meta</button></form>`)
+      + card('Mis metas', data.goals.map(g => `<div class="row"><div class="grow"><b>${esc(g.title)}</b><small>Fecha límite ${esc(g.date)} · ${g.progress}%</small>${bar(g.progress)}</div><button data-act="step" data-id="${g.id}" title="Avanzar 10%">+10%</button>${del('goals', g.id)}</div>`).join('') || empty('Agrega tu primera meta.'));
+  },
+  async archivos() {
+    const list = await myFiles();
+    return card('Guardar archivo', `<input type="file" id="fileIn" multiple><p class="muted">Se guardan solo en este navegador. Haz respaldo desde Ajustes.</p>`)
+      + card('Mis archivos', list.map(f => {
+        const url = URL.createObjectURL(f.blob); urls.push(url);
+        const thumb = f.blob.type.startsWith('image/') ? `<img src="${url}" alt="" width="48" height="48" style="object-fit:cover;border-radius:8px">` : '📄';
+        return `<div class="row">${thumb}<div class="grow"><b>${esc(f.name)}</b><small>${(f.blob.size / 1048576).toFixed(2)} MB</small></div><a href="${url}" download="${esc(f.name)}">⬇️</a><button data-act="delfile" data-id="${f.id}">🗑</button></div>`;
+      }).join('') || empty('No has guardado archivos.'));
+  },
+  ajustes() {
+    return card('Mi perfil', `<div class="avatar big" id="bigAvatar"></div><label class="muted">Cambiar foto de perfil<input type="file" id="photoIn" accept="image/*"></label>${data.photo ? '<button class="btn alt" data-act="nophoto">Quitar foto</button>' : ''}`)
+      + card('Cambiar contraseña', `<form id="passForm" class="two"><input name="old" type="password" placeholder="Contraseña actual" autocomplete="current-password" required style="grid-column:1/-1"><input name="pass" type="password" placeholder="Nueva" autocomplete="new-password" required><input name="pass2" type="password" placeholder="Repetir" autocomplete="new-password" required><button class="btn" style="grid-column:1/-1">Guardar contraseña</button></form>`)
+      + card('Reconocimiento facial', `<p class="muted">${data.face ? 'Tu rostro está registrado.' : 'Todavía no has registrado tu rostro.'}</p><button class="btn" data-act="face">${data.face ? 'Registrar de nuevo' : 'Registrar mi rostro'}</button>${data.face ? '<button class="btn alt" data-act="noface">Borrar mi rostro</button>' : ''}`)
+      + card('Respaldo', `<button class="btn alt" data-act="export">Descargar respaldo</button><label class="muted">Restaurar respaldo<input type="file" id="importIn" accept=".json"></label>`);
+  }
+};
+
+let renderId = 0;
+async function go(v) {
+  view = v; const me = ++renderId;
+  let html;
+  try { html = await views[v](); } catch { html = card('Aviso', empty('Este navegador no permite guardar archivos.')); }
+  if (me !== renderId || $('main').hidden) return;
+  $('view').innerHTML = html;
+  if ($('bigAvatar')) paintAvatar($('bigAvatar'));
+  document.querySelectorAll('#nav button').forEach(b => b.classList.toggle('on', b.dataset.v === v));
+}
+$('nav').onclick = e => { const b = e.target.closest('button'); if (b) { urls.forEach(URL.revokeObjectURL); urls = []; go(b.dataset.v); } };
+
+$('view').addEventListener('submit', e => {
+  e.preventDefault();
+  if (e.target.id === 'passForm') return changePassword(e.target);
+  const list = e.target.dataset.form, o = Object.fromEntries(new FormData(e.target));
+  o.id = uid();
+  if (list === 'moves') o.amount = Number(o.amount);
+  if (list === 'savings') { o.target = Number(o.target); o.saved = 0; }
+  if (list === 'goals') o.progress = 0;
+  data[list].push(o); save(); go(view);
+});
+
+$('view').addEventListener('click', async e => {
+  const b = e.target.closest('[data-act]'); if (!b) return;
+  const { act, id, list } = b.dataset;
+  if (act === 'del') { if (!confirm('¿Borrar este registro?')) return; data[list] = data[list].filter(x => x.id !== id); }
+  if (act === 'toggle') { const t = data.tasks.find(x => x.id === id); t.done = !t.done; }
+  if (act === 'step') { const g = data.goals.find(x => x.id === id); g.progress = Math.min(100, g.progress + 10); }
+  if (act === 'add') { const n = Number(prompt('¿Cuánto vas a abonar? (C$)')); if (!(n > 0)) return; data.savings.find(x => x.id === id).saved += n; }
+  if (act === 'delfile') { if (!confirm('¿Borrar este archivo?')) return; await files('readwrite', s => s.delete(id)); }
+  if (act === 'face') return register();
+  if (act === 'noface') data.face = null;
+  if (act === 'nophoto') { delete data.photo; paintAvatar($('avatar')); }
+  if (act === 'export') return backup();
+  save(); go(view);
+});
+
+$('view').addEventListener('change', async e => {
+  try {
+    if (e.target.id === 'photoIn' && e.target.files[0]) await setPhoto(e.target.files[0]);
+    if (e.target.id === 'fileIn') {
+      for (const f of e.target.files) await files('readwrite', s => s.put({ id: uid(), owner: user, name: f.name, blob: f }));
+      toast('Archivo guardado'); go(view);
+    }
+    if (e.target.id === 'importIn') await restore(e.target.files[0]);
+  } catch { toast('No se pudo completar. Revisa el archivo o el espacio libre.'); }
+});
+
+/* ---------- Respaldo (sin PIN ni rostro) ---------- */
+const toURL = blob => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = no; r.readAsDataURL(blob); });
+async function backup() {
+  const stored = await myFiles();
+  const { moves, savings, tasks, goals } = data;
+  const out = { moves, savings, tasks, goals, files: [] };
+  for (const f of stored) out.files.push({ id: f.id, name: f.name, url: await toURL(f.blob) });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(out)], { type: 'application/json' }));
+  a.download = `respaldo-mi-energia-${day()}.json`; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+async function restore(file) {
+  const inp = JSON.parse(await file.text());
+  const keys = ['moves', 'savings', 'tasks', 'goals'];
+  if (!keys.every(k => Array.isArray(inp[k]))) throw new Error('formato');
+  if (!confirm('Esto reemplaza tus registros actuales. ¿Continuar?')) return;
+  // Los ids se insertan en el HTML: solo se aceptan letras y números.
+  const safeId = x => /^[a-z0-9]+$/i.test(x.id) ? x.id : uid();
+  keys.forEach(k => data[k] = inp[k].map(x => ({ ...x, id: safeId(x), ...(k === 'goals' && { progress: Number(x.progress) || 0 }) })));
+  for (const f of inp.files || []) {
+    if (!String(f.url).startsWith('data:')) continue;
+    const blob = await (await fetch(f.url)).blob();
+    let id = safeId(f);
+    const prev = await files('readonly', s => s.get(id));
+    if (prev && (prev.owner || 'milton') !== user) id = uid();
+    await files('readwrite', s => s.put({ id, owner: user, name: String(f.name), blob }));
+  }
+  save(); toast('Respaldo restaurado'); go(view);
+}
+
+setTimeout(() => { $('splash').hidden = true; showLogin(); }, 1600);
+
+/* ---------- Chispas y rayos del inicio ---------- */
+(() => {
+  const c = $('sky'), x = c.getContext('2d');
+  if (!x || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const sparks = Array.from({ length: 70 }, () => ({ x: Math.random(), y: Math.random(), v: .002 + Math.random() * .006, s: 1 + Math.random() * 2.5 }));
+  let bolt = null, life = 0;
+  (function draw() {
+    requestAnimationFrame(draw);
+    if ($('login').hidden) return;
+    const W = c.width = c.clientWidth, H = c.height = c.clientHeight;
+    for (const p of sparks) {
+      p.y -= p.v; if (p.y < 0) { p.y = 1; p.x = Math.random(); }
+      x.fillStyle = p.s > 2.4 ? '#fff3b0' : '#ff8a1f';
+      x.globalAlpha = p.y; x.fillRect(p.x * W, p.y * H, p.s, p.s * 3);
+    }
+    if (!bolt && Math.random() < .025) {
+      let px = Math.random() < .5 ? W * .08 : W * .92, py = 0;
+      bolt = [[px, py]]; life = 9;
+      while (py < H * .8) { px += (Math.random() - .5) * 50; py += 20 + Math.random() * 25; bolt.push([px, py]); }
+    }
+    if (bolt) {
+      x.globalAlpha = life / 9; x.strokeStyle = '#fff6c2'; x.lineWidth = 2.5; x.shadowColor = '#ffb21a'; x.shadowBlur = 18;
+      x.beginPath(); bolt.forEach(([a, b]) => x.lineTo(a, b)); x.stroke();
+      if (--life <= 0) bolt = null;
+    }
+    x.globalAlpha = 1;
+  })();
+})();
+</script>
+</body>
+</html>
